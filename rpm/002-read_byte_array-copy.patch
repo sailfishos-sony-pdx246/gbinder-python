@@ -1,0 +1,22 @@
+diff --git a/gbinder.pyx b/gbinder.pyx
+index 7d5a952..a8866bb 100644
+--- a/gbinder.pyx
++++ b/gbinder.pyx
+@@ -931,9 +931,16 @@ cdef class Reader:
+         return cgbinder.gbinder_reader_skip_string16(&self._reader)
+ 
+     def read_byte_array(self):
++        # The bytes, or None for a null array. The cast of the pointer to an
++        # object made Python write a reference count into the transaction's
++        # read-only buffer: a segmentation fault (Waydroid's notification
++        # images). Upstream's b39fb9a returns a memoryview; a copy stays valid
++        # after the transaction.
+         cdef unsigned long len
+         cdef const void* value = cgbinder.gbinder_reader_read_byte_array(&self._reader, &len)
+-        return <object>value, len
++        if value is NULL:
++            return None
++        return (<const char*>value)[:len]
+ 
+     def bytes_read(self):
+         return cgbinder.gbinder_reader_bytes_read(&self._reader)

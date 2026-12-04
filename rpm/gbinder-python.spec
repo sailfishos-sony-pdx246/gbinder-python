@@ -5,7 +5,7 @@
 
 Name: python-%{modname}
 Version: 1.3.1
-Release: 1
+Release: 2
 License: GPLv3
 Summary: Python bindings for libgbinder
 
@@ -18,6 +18,10 @@ Source: %{name}-%{version}.tar.gz
 %if 0%{?sailfishos_version} && 0%{?sailfishos_version} <= 50000
 Patch0: 001-no-noexcept.patch
 %endif
+# Reader.read_byte_array returned the buffer's address cast to an object: a
+# segmentation fault on every Android notification with a picture (Waydroid's
+# notification bridge). Upstream's b39fb9a fixes it with a memoryview.
+Patch1: 002-read_byte_array-copy.patch
 
 %description
 Cython extension module for gbinder
